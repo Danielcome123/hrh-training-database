@@ -28,7 +28,7 @@
     .tab-btn { background: #e2e8f0; color: #475569; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; }
     .tab-btn.active { background: #065f46; color: #ffffff; }
     .card { background: #ffffff; border-radius: 12px; padding: 18px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 20px; }
-    .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
     label.lbl { display: block; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
     input, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #ffffff; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
@@ -59,7 +59,7 @@
     .lga-box.covered { background: #ecfdf5; border-color: #6ee7b7; font-weight: 600; color: #065f46; }
     .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-bg.open { display: flex; }
-    .modal { background: #ffffff; border-radius: 12px; max-width: 680px; width: 100%; padding: 22px; max-height: 90vh; overflow-y: auto; }
+    .modal { background: #ffffff; border-radius: 12px; max-width: 720px; width: 100%; padding: 22px; max-height: 90vh; overflow-y: auto; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
     .full-span { grid-column: 1 / -1; }
     .hidden { display: none !important; }
@@ -115,12 +115,16 @@
             <select id="filterLga" onchange="renderAll()"></select>
           </div>
           <div>
-            <label class="lbl">Health Cadre</label>
+            <label class="lbl">Health Cadre (37)</label>
             <select id="filterCadre" onchange="renderAll()"></select>
           </div>
           <div>
             <label class="lbl">Agency</label>
             <select id="filterAgency" onchange="renderAll()"></select>
+          </div>
+          <div>
+            <label class="lbl">SMOH Directorate (9)</label>
+            <select id="filterDirectorate" onchange="renderAll()"></select>
           </div>
           <div>
             <label class="lbl">Thematic Area</label>
@@ -176,7 +180,7 @@
                 <th>Full Name</th>
                 <th>Gender</th>
                 <th>Cadre</th>
-                <th>Agency / LGA</th>
+                <th>Agency / Directorate / LGA</th>
                 <th>Training Title &amp; Partner</th>
                 <th>Dates</th>
                 <th>Pre / Post</th>
@@ -201,7 +205,7 @@
                 <th>PSN</th>
                 <th>Full Name</th>
                 <th>Cadre</th>
-                <th>Agency / LGA</th>
+                <th>Agency / Directorate / LGA</th>
                 <th>Last Training Attended</th>
                 <th>Last Completion Date</th>
                 <th>Status</th>
@@ -243,8 +247,9 @@
         <div><label class="lbl">Gender *</label><select name="gender"><option value="Female">Female</option><option value="Male">Male</option></select></div>
         <div><label class="lbl">Health Cadre *</label><select id="formCadre" name="cadre"></select></div>
         <div><label class="lbl">Agency *</label><select id="formAgency" name="agency"></select></div>
+        <div><label class="lbl">SMOH Directorate *</label><select id="formDirectorate" name="directorate"></select></div>
         <div><label class="lbl">LGA of Posting *</label><select id="formLga" name="lga"></select></div>
-        <div class="full-span"><label class="lbl">Facility Name *</label><input required name="facility" placeholder="e.g. Murtala Muhammad Specialist Hospital" /></div>
+        <div><label class="lbl">Facility Name *</label><input required name="facility" placeholder="e.g. Murtala Muhammad Specialist Hospital" /></div>
         <div class="full-span"><label class="lbl">Training Title *</label><input required name="title" placeholder="e.g. Emergency Obstetric & Newborn Care (EmONC)" /></div>
         <div><label class="lbl">Thematic Area *</label><select id="formTheme" name="theme"></select></div>
         <div><label class="lbl">Implementing Partner *</label><input required name="partner" placeholder="e.g. SMOH / UNICEF / WHO" /></div>
@@ -270,18 +275,56 @@
       "Tsanyawa","Tudun Wada","Ungogo","Warawa","Wudil"
     ];
 
+    var DIRECTORATES = [
+      "DMS - Directorate of Medical Services",
+      "DNS - Directorate of Nursing Services",
+      "DAGS - Directorate of Administration and General Services",
+      "DPP - Directorate of Physical Planning",
+      "DRS - Revenue Services",
+      "Directorate of Pharmaceutical Services",
+      "DPRS - Directorate of Planning, Research and Statistics",
+      "Directorate of Public Health",
+      "Directorate of HRH & Training"
+    ];
+
     var CADRES = [
-      "Medical Officer / Consultant",
-      "Nurse / Midwife",
-      "Community Health Officer (CHO)",
-      "CHEW",
-      "JCHEW",
-      "Pharmacist",
-      "Medical Laboratory Scientist",
+      "Community Health Extension Worker",
+      "Community Health Officer",
+      "Computer Assistant",
+      "Dental Health Assistant",
+      "Dental Health Technician",
+      "Dental Surgery Technician",
+      "Dental Therapist",
+      "Dietitian",
+      "Environmental Health Assistant",
       "Environmental Health Officer",
-      "Health Information Management (HIM)",
-      "Nutritionist",
-      "Admin / HR Officer"
+      "Environmental Health Technician",
+      "Food Hygiene",
+      "Health Assistant",
+      "Health Attendant",
+      "Health Educator and Promoter",
+      "Health Information Manager",
+      "Junior Community Health Extension Worker",
+      "Medical Laboratory Assistant",
+      "Medical Laboratory Scientist",
+      "Medical Laboratory Technician",
+      "Medical Laboratory Technologist",
+      "Medical Officer",
+      "Midwife",
+      "Nurse",
+      "Nurse/Midwife",
+      "Nutrition Assistant",
+      "Nutrition Officer",
+      "Optometric Assistant",
+      "Pharmacist",
+      "Pharmacy Technician",
+      "Primary Health Care Tutor",
+      "Prosthetist",
+      "Public Health",
+      "Radiographer",
+      "Scientific Officer",
+      "Store Officer",
+      "X-ray Technician"
     ];
 
     var AGENCIES = [
@@ -306,14 +349,14 @@
     ];
 
     var SAMPLE_DATA = [
-      { psn: "PSN-1001", name: "Hauwa Ibrahim Sani", gender: "Female", cadre: "Nurse / Midwife", agency: "Hospital Management Board (HMB)", lga: "Kano Municipal", facility: "Murtala Muhammad Specialist Hospital", title: "Comprehensive EmONC Training", theme: "RMNCAH+N", partner: "SMOH / UNICEF", startDate: "2026-08-10", endDate: "2026-08-14", preScore: 52, postScore: 88 },
-      { psn: "PSN-1042", name: "Dr. Abubakar Sadiq", gender: "Male", cadre: "Medical Officer / Consultant", agency: "Hospital Management Board (HMB)", lga: "Nassarawa", facility: "Muhammad Abdullahi Wase Teaching Hospital", title: "MPDSR Review & Audit Workshop", theme: "MPDSR", partner: "WHO", startDate: "2026-09-02", endDate: "2026-09-05", preScore: 60, postScore: 92 },
-      { psn: "PSN-1108", name: "Zainab Lawal", gender: "Female", cadre: "CHEW", agency: "SPHCMB", lga: "Bichi", facility: "Bichi Model PHC", title: "Routine Immunization & Cold Chain", theme: "Immunization & Cold Chain", partner: "CHAI", startDate: "2026-09-18", endDate: "2026-09-21", preScore: 48, postScore: 84 },
-      { psn: "PSN-1155", name: "Kabiru Yusuf", gender: "Male", cadre: "Health Information Management (HIM)", agency: "SMOH Headquarters", lga: "Tarauni", facility: "SMOH DPRS HQ", title: "DHIS2 Data Quality & Analytics", theme: "HMIS / DHIS2", partner: "SMOH / Global Fund", startDate: "2026-10-05", endDate: "2026-10-08", preScore: 58, postScore: 90 },
-      { psn: "PSN-1203", name: "Amina Garba", gender: "Female", cadre: "Pharmacist", agency: "DMCSA", lga: "Fagge", facility: "Central Medical Stores", title: "Health Commodity Logistics Management", theme: "Supply Chain Management", partner: "USAID / GHSC-PSM", startDate: "2026-10-14", endDate: "2026-10-17", preScore: 62, postScore: 91 },
-      { psn: "PSN-1290", name: "Suleiman Danjuma", gender: "Male", cadre: "Environmental Health Officer", agency: "SPHCMB", lga: "Wudil", facility: "Wudil General Hospital", title: "Outbreak Preparedness & IDSR", theme: "Disease Surveillance (IDSR)", partner: "NCDC / WHO", startDate: "2026-10-22", endDate: "2026-10-25", preScore: 50, postScore: 86 },
-      { psn: "PSN-0874", name: "Fatima Bello", gender: "Female", cadre: "Community Health Officer (CHO)", agency: "SPHCMB", lga: "Gwale", facility: "Gwale Primary Health Centre", title: "Basic IPC & Waste Management", theme: "Infection Prevention & Control", partner: "SMOH / WHO", startDate: "2025-04-12", endDate: "2025-04-15", preScore: 45, postScore: 82 },
-      { psn: "PSN-0912", name: "Ibrahim Musa Gaya", gender: "Male", cadre: "Medical Laboratory Scientist", agency: "Hospital Management Board (HMB)", lga: "Gaya", facility: "Gaya General Hospital", title: "Laboratory Quality Management Systems", theme: "Leadership & HR Governance", partner: "IHVN", startDate: "2025-06-10", endDate: "2025-06-14", preScore: 54, postScore: 89 }
+      { psn: "PSN-1001", name: "Hauwa Ibrahim Sani", gender: "Female", cadre: "Nurse/Midwife", agency: "Hospital Management Board (HMB)", directorate: "DNS - Directorate of Nursing Services", lga: "Kano Municipal", facility: "Murtala Muhammad Specialist Hospital", title: "Comprehensive EmONC Training", theme: "RMNCAH+N", partner: "SMOH / UNICEF", startDate: "2026-08-10", endDate: "2026-08-14", preScore: 52, postScore: 88 },
+      { psn: "PSN-1042", name: "Dr. Abubakar Sadiq", gender: "Male", cadre: "Medical Officer", agency: "Hospital Management Board (HMB)", directorate: "DMS - Directorate of Medical Services", lga: "Nassarawa", facility: "Muhammad Abdullahi Wase Teaching Hospital", title: "MPDSR Review & Audit Workshop", theme: "MPDSR", partner: "WHO", startDate: "2026-09-02", endDate: "2026-09-05", preScore: 60, postScore: 92 },
+      { psn: "PSN-1108", name: "Zainab Lawal", gender: "Female", cadre: "Community Health Extension Worker", agency: "SPHCMB", directorate: "Directorate of Public Health", lga: "Bichi", facility: "Bichi Model PHC", title: "Routine Immunization & Cold Chain", theme: "Immunization & Cold Chain", partner: "CHAI", startDate: "2026-09-18", endDate: "2026-09-21", preScore: 48, postScore: 84 },
+      { psn: "PSN-1155", name: "Kabiru Yusuf", gender: "Male", cadre: "Health Information Manager", agency: "SMOH Headquarters", directorate: "DPRS - Directorate of Planning, Research and Statistics", lga: "Tarauni", facility: "SMOH DPRS HQ", title: "DHIS2 Data Quality & Analytics", theme: "HMIS / DHIS2", partner: "SMOH / Global Fund", startDate: "2026-10-05", endDate: "2026-10-08", preScore: 58, postScore: 90 },
+      { psn: "PSN-1203", name: "Amina Garba", gender: "Female", cadre: "Pharmacist", agency: "DMCSA", directorate: "Directorate of Pharmaceutical Services", lga: "Fagge", facility: "Central Medical Stores", title: "Health Commodity Logistics Management", theme: "Supply Chain Management", partner: "USAID / GHSC-PSM", startDate: "2026-10-14", endDate: "2026-10-17", preScore: 62, postScore: 91 },
+      { psn: "PSN-1290", name: "Suleiman Danjuma", gender: "Male", cadre: "Environmental Health Officer", agency: "SPHCMB", directorate: "Directorate of Public Health", lga: "Wudil", facility: "Wudil General Hospital", title: "Outbreak Preparedness & IDSR", theme: "Disease Surveillance (IDSR)", partner: "NCDC / WHO", startDate: "2026-10-22", endDate: "2026-10-25", preScore: 50, postScore: 86 },
+      { psn: "PSN-0874", name: "Fatima Bello", gender: "Female", cadre: "Community Health Officer", agency: "SPHCMB", directorate: "Directorate of HRH & Training", lga: "Gwale", facility: "Gwale Primary Health Centre", title: "Basic IPC & Waste Management", theme: "Infection Prevention & Control", partner: "SMOH / WHO", startDate: "2025-04-12", endDate: "2025-04-15", preScore: 45, postScore: 82 },
+      { psn: "PSN-0912", name: "Ibrahim Musa Gaya", gender: "Male", cadre: "Medical Laboratory Scientist", agency: "Hospital Management Board (HMB)", directorate: "DMS - Directorate of Medical Services", lga: "Gaya", facility: "Gaya General Hospital", title: "Laboratory Quality Management Systems", theme: "Leadership & HR Governance", partner: "IHVN", startDate: "2025-06-10", endDate: "2025-06-14", preScore: 54, postScore: 89 }
     ];
 
     var records = [];
@@ -338,10 +381,12 @@
       fillSelect("filterLga", KANO_LGAS, "LGAs");
       fillSelect("filterCadre", CADRES, "Cadres");
       fillSelect("filterAgency", AGENCIES, "Agencies");
+      fillSelect("filterDirectorate", DIRECTORATES, "Directorates");
       fillSelect("filterTheme", THEMES, "Thematic Areas");
       fillSelect("formLga", KANO_LGAS, null);
       fillSelect("formCadre", CADRES, null);
       fillSelect("formAgency", AGENCIES, null);
+      fillSelect("formDirectorate", DIRECTORATES, null);
       fillSelect("formTheme", THEMES, null);
     }
 
@@ -361,15 +406,16 @@
       var lga = document.getElementById("filterLga").value;
       var cadre = document.getElementById("filterCadre").value;
       var agency = document.getElementById("filterAgency").value;
+      var directorate = document.getElementById("filterDirectorate").value;
       var theme = document.getElementById("filterTheme").value;
-
       return records.filter(function(r) {
         var matchQ = !q || r.name.toLowerCase().indexOf(q) !== -1 || r.psn.toLowerCase().indexOf(q) !== -1;
         var matchLga = !lga || r.lga === lga;
         var matchCadre = !cadre || r.cadre === cadre;
         var matchAgency = !agency || r.agency === agency;
+        var matchDir = !directorate || (r.directorate || "") === directorate;
         var matchTheme = !theme || r.theme === theme;
-        return matchQ && matchLga && matchCadre && matchAgency && matchTheme;
+        return matchQ && matchLga && matchCadre && matchAgency && matchDir && matchTheme;
       });
     }
 
@@ -424,12 +470,13 @@
       var rowsHtml = "";
       for (var j = 0; j < list.length; j++) {
         var item = list[j];
+        var dirText = item.directorate ? ' &bull; ' + item.directorate : '';
         rowsHtml += '<tr>' +
           '<td style="font-family:monospace;font-weight:700;color:#065f46;">' + item.psn + '</td>' +
           '<td style="font-weight:600;">' + item.name + '</td>' +
           '<td>' + item.gender + '</td>' +
           '<td>' + item.cadre + '</td>' +
-          '<td><div style="font-weight:600;">' + item.lga + '</div><div style="font-size:11px;color:#64748b;">' + item.agency + '</div></td>' +
+          '<td><div style="font-weight:600;">' + item.lga + '</div><div style="font-size:11px;color:#64748b;">' + item.agency + dirText + '</div></td>' +
           '<td><div style="font-weight:600;">' + item.title + '</div><div style="font-size:11px;color:#059669;">' + item.theme + ' &bull; ' + item.partner + '</div></td>' +
           '<td style="font-size:12px;">' + item.startDate + ' to ' + item.endDate + '</td>' +
           '<td style="font-size:12px;font-weight:700;">' + item.preScore + '% &rarr; <span style="color:#059669;">' + item.postScore + '%</span></td>' +
@@ -455,11 +502,12 @@
         var st = latestByPsn[keys[j]];
         var diffDays = Math.floor((now - new Date(st.endDate)) / (1000 * 60 * 60 * 24));
         var due = diffDays > 365;
+        var dirLabel = st.directorate ? ' / ' + st.directorate : '';
         html += '<tr>' +
           '<td style="font-family:monospace;font-weight:700;color:#065f46;">' + st.psn + '</td>' +
           '<td style="font-weight:600;">' + st.name + '</td>' +
           '<td>' + st.cadre + '</td>' +
-          '<td>' + st.lga + ' (' + st.agency + ')</td>' +
+          '<td>' + st.lga + ' (' + st.agency + dirLabel + ')</td>' +
           '<td>' + st.title + '</td>' +
           '<td>' + st.endDate + ' (' + diffDays + ' days ago)</td>' +
           '<td><span class="pill ' + (due ? 'pill-red' : 'pill-green') + '">' + (due ? 'Due for Refresher' : 'Up to Date') + '</span></td>' +
@@ -500,6 +548,7 @@
         gender: f.gender.value,
         cadre: f.cadre.value,
         agency: f.agency.value,
+        directorate: f.directorate.value,
         lga: f.lga.value,
         facility: f.facility.value.trim(),
         title: f.title.value.trim(),
@@ -537,18 +586,21 @@
       document.getElementById("filterLga").value = "";
       document.getElementById("filterCadre").value = "";
       document.getElementById("filterAgency").value = "";
+      document.getElementById("filterDirectorate").value = "";
       document.getElementById("filterTheme").value = "";
       renderAll();
     }
 
     function downloadTemplate() {
-      var csv = "psn,name,gender,cadre,agency,lga,facility,title,theme,partner,startDate,endDate,preScore,postScore\n" +
-                "PSN-0000,Full Name,Female,Nurse / Midwife,SMOH Headquarters,Kano Municipal,Facility Name,Training Title,RMNCAH+N,SMOH / WHO,2026-11-01,2026-11-05,50,85\n";
+      var csv = "psn,name,gender,cadre,agency,directorate,lga,facility,title,theme,partner,startDate,endDate,preScore,postScore
+" +
+                "PSN-0000,Full Name,Female,Nurse/Midwife,SMOH Headquarters,Directorate of HRH & Training,Kano Municipal,Facility Name,Training Title,RMNCAH+N,SMOH / WHO,2026-11-01,2026-11-05,50,85
+";
       triggerDownload(csv, "Kano_SMOH_HRH_Training_Template.csv", "text/csv");
     }
 
     function exportMasterCsv() {
-      var headers = ["psn","name","gender","cadre","agency","lga","facility","title","theme","partner","startDate","endDate","preScore","postScore"];
+      var headers = ["psn","name","gender","cadre","agency","directorate","lga","facility","title","theme","partner","startDate","endDate","preScore","postScore"];
       var lines = [headers.join(",")];
       for (var i = 0; i < records.length; i++) {
         var row = [];
@@ -558,7 +610,8 @@
         }
         lines.push(row.join(","));
       }
-      triggerDownload(lines.join("\n"), "Kano_SMOH_Training_Master_" + new Date().toISOString().slice(0,10) + ".csv", "text/csv");
+      triggerDownload(lines.join("
+"), "Kano_SMOH_Training_Master_" + new Date().toISOString().slice(0,10) + ".csv", "text/csv");
     }
 
     function exportJsonBackup() {
@@ -570,18 +623,42 @@
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function(e) {
-        var lines = e.target.result.split(/\r?\n/);
+        var lines = e.target.result.split(/?
+/);
         var added = 0;
         for (var i = 1; i < lines.length; i++) {
           if (!lines[i].trim()) continue;
           var cols = lines[i].split(",");
-          if (cols.length >= 12) {
-            var item = {
+          if (cols.length >= 15) {
+            var item15 = {
               psn: cols[0].replace(/"/g,"").trim(),
               name: cols[1].replace(/"/g,"").trim(),
               gender: cols[2].replace(/"/g,"").trim(),
               cadre: cols[3].replace(/"/g,"").trim(),
               agency: cols[4].replace(/"/g,"").trim(),
+              directorate: cols[5].replace(/"/g,"").trim(),
+              lga: cols[6].replace(/"/g,"").trim(),
+              facility: cols[7].replace(/"/g,"").trim(),
+              title: cols[8].replace(/"/g,"").trim(),
+              theme: cols[9].replace(/"/g,"").trim(),
+              partner: cols[10].replace(/"/g,"").trim(),
+              startDate: cols[11].replace(/"/g,"").trim(),
+              endDate: cols[12].replace(/"/g,"").trim(),
+              preScore: Number((cols[13] || "50").replace(/"/g,"")),
+              postScore: Number((cols[14] || "80").replace(/"/g,""))
+            };
+            if (item15.psn && item15.title) {
+              records.unshift(item15);
+              added++;
+            }
+          } else if (cols.length >= 12) {
+            var item14 = {
+              psn: cols[0].replace(/"/g,"").trim(),
+              name: cols[1].replace(/"/g,"").trim(),
+              gender: cols[2].replace(/"/g,"").trim(),
+              cadre: cols[3].replace(/"/g,"").trim(),
+              agency: cols[4].replace(/"/g,"").trim(),
+              directorate: "",
               lga: cols[5].replace(/"/g,"").trim(),
               facility: cols[6].replace(/"/g,"").trim(),
               title: cols[7].replace(/"/g,"").trim(),
@@ -592,8 +669,8 @@
               preScore: Number((cols[12] || "50").replace(/"/g,"")),
               postScore: Number((cols[13] || "80").replace(/"/g,""))
             };
-            if (item.psn && item.title) {
-              records.unshift(item);
+            if (item14.psn && item14.title) {
+              records.unshift(item14);
               added++;
             }
           }
